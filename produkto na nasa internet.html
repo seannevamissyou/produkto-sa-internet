@@ -43,9 +43,47 @@
       min-height: 78px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 20px;
     }
+
+    .logo-slot {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      overflow: hidden;
+      border: 2px dashed #d8c8b7;
+      border-radius: 50%;
+      background: #f4eadc;
+      color: var(--muted);
+      font: 0.68rem Arial, sans-serif;
+      text-align: center;
+    }
+
+    .logo-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--cream);
+    }
+
+    .logo-slot input {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    body.editing .logo-slot input { display: block; }
+    body.editing .logo-slot { cursor: pointer; }
 
     nav { display: flex; align-items: center; gap: 6px; }
 
@@ -63,7 +101,7 @@
       color: white;
     }
 
-    .primary-button {
+    .primary-button, .edit-button {
       border: 0;
       border-radius: 8px;
       padding: 11px 16px;
@@ -73,9 +111,13 @@
       font-weight: bold;
     }
 
-    .primary-button:hover { background: var(--accent-dark); }
-    main { min-height: 70vh; }
+    .primary-button:hover, .edit-button:hover { background: var(--accent-dark); }
 
+    .edit-button { display: none; }
+    .edit-button.revealed { display: inline-block; }
+    .edit-button.editing { background: #315d47; }
+
+    main { min-height: 70vh; }
     .page { display: none; padding: 64px 0 80px; }
     .page.active { display: block; }
 
@@ -93,7 +135,6 @@
     }
 
     .hero-content { max-width: 600px; }
-
     .eyebrow, .eyebrow-dark {
       font-family: Arial, sans-serif;
       font-size: 0.8rem;
@@ -121,7 +162,6 @@
     h3 { margin-bottom: 8px; }
     .hero p { max-width: 520px; line-height: 1.7; font-size: 1.15rem; }
     .primary-button { margin-top: 10px; }
-
     .intro, .owners-intro { max-width: 700px; margin-bottom: 30px; }
     .intro p, .owners-intro p, .copy p, .dish-info p { color: var(--muted); line-height: 1.7; }
 
@@ -247,6 +287,20 @@
 
     footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
+    /* The footer phrase remains visually unchanged; it is the discreet editor trigger. */
+    #editTrigger { cursor: default; }
+
+    [contenteditable="true"] {
+      outline: 2px dashed #58a477;
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    [contenteditable="true"]:focus {
+      outline-style: solid;
+      background: rgba(88, 164, 119, 0.08);
+    }
+
     @media (max-width: 760px) {
       .topbar { flex-wrap: wrap; justify-content: center; padding: 12px 0; }
       nav { width: 100%; justify-content: center; flex-wrap: wrap; }
@@ -264,12 +318,20 @@
 <body>
   <header>
     <div class="wrap topbar">
+      <label class="logo-slot" id="logoSlot" aria-label="Logo area; activate edit mode to upload a logo">
+        <span id="logoPrompt">Logo</span>
+        <img id="siteLogo" alt="Business logo" hidden />
+        <input id="logoInput" type="file" accept="image/*" aria-label="Choose business logo" />
+      </label>
+
       <nav aria-label="Main navigation">
         <button class="nav-link active" data-page="home" type="button">Home</button>
         <button class="nav-link" data-page="about" type="button">About</button>
         <button class="nav-link" data-page="menu" type="button">Menu</button>
         <button class="nav-link" data-page="contact" type="button">Contact Us</button>
       </nav>
+
+      <button class="edit-button" id="editToggle" type="button">Edit text</button>
     </div>
   </header>
 
@@ -278,9 +340,9 @@
       <div class="wrap">
         <div class="hero">
           <div class="hero-content">
-            <span class="eyebrow">Fresh treats, made with love</span>
-            <h1>Graham &amp; Sip</h1>
-            <p>Delicious graham desserts and refreshing drinks made fresh for every craving.</p>
+            <span class="eyebrow" data-editable="true">Fresh treats, made with love</span>
+            <h1 data-editable="true">Graham &amp; Sip</h1>
+            <p data-editable="true">Delicious graham desserts and refreshing drinks made fresh for every craving.</p>
             <button class="primary-button" data-page="menu" type="button">View our menu</button>
           </div>
         </div>
@@ -290,20 +352,20 @@
     <section class="page" id="about">
       <div class="wrap">
         <div class="owners-intro">
-          <span class="eyebrow-dark">Our story</span>
-          <h2>Meet the people behind the treats.</h2>
-          <p>Add a short introduction to your owners or team here.</p>
+          <span class="eyebrow-dark" data-editable="true">Our story</span>
+          <h2 data-editable="true">Meet the people behind the treats.</h2>
+          <p data-editable="true">Add a short introduction to your owners or team here.</p>
         </div>
 
         <div class="owners-grid">
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-1"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 1 photo" /></div><h3>Owner name 1</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-2"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 2 photo" /></div><h3>Owner name 2</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-3"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 3 photo" /></div><h3>Owner name 3</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-4"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 4 photo" /></div><h3>Owner name 4</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-5"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 5 photo" /></div><h3>Owner name 5</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-6"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 6 photo" /></div><h3>Owner name 6</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-7"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 7 photo" /></div><h3>Owner name 7</h3></article>
-          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-8"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 8 photo" /></div><h3>Owner name 8</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-1"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 1 photo" /></div><h3 data-editable="true">Owner name 1</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-2"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 2 photo" /></div><h3 data-editable="true">Owner name 2</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-3"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 3 photo" /></div><h3 data-editable="true">Owner name 3</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-4"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 4 photo" /></div><h3 data-editable="true">Owner name 4</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-5"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 5 photo" /></div><h3 data-editable="true">Owner name 5</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-6"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 6 photo" /></div><h3 data-editable="true">Owner name 6</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-7"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 7 photo" /></div><h3 data-editable="true">Owner name 7</h3></article>
+          <article class="owner-card"><div class="photo-slot owner-photo" data-photo="owner-8"><div class="photo-prompt">Add photo</div><input type="file" accept="image/*" aria-label="Owner 8 photo" /></div><h3 data-editable="true">Owner name 8</h3></article>
         </div>
       </div>
     </section>
@@ -311,25 +373,25 @@
     <section class="page" id="menu">
       <div class="wrap">
         <div class="intro">
-          <span class="eyebrow-dark">Made fresh for you</span>
-          <h2>Our Menu</h2>
-          <p>Add your dishes, descriptions, and prices.</p>
+          <span class="eyebrow-dark" data-editable="true">Made fresh for you</span>
+          <h2 data-editable="true">Our Menu</h2>
+          <p data-editable="true">Add your dishes, descriptions, and prices.</p>
         </div>
 
         <div class="menu-grid">
           <article class="menu-card">
             <div class="photo-slot" data-photo="dish-photo-1"><div class="photo-prompt">Add dish photo</div><input type="file" accept="image/*" aria-label="Dish 1 photo" /></div>
             <div class="dish-info">
-              <div class="dish-top"><h3>House Favorite</h3><span class="price">$12</span></div>
-              <p>Add a tasty description of this dish.</p>
+              <div class="dish-top"><h3 data-editable="true">House Favorite</h3><span class="price" data-editable="true">$12</span></div>
+              <p data-editable="true">Add a tasty description of this dish.</p>
             </div>
           </article>
 
           <article class="menu-card">
             <div class="photo-slot" data-photo="dish-photo-2"><div class="photo-prompt">Add dish photo</div><input type="file" accept="image/*" aria-label="Dish 2 photo" /></div>
             <div class="dish-info">
-              <div class="dish-top"><h3>Customer Favorite</h3><span class="price">$14</span></div>
-              <p>Add a tasty description of this dish.</p>
+              <div class="dish-top"><h3 data-editable="true">Customer Favorite</h3><span class="price" data-editable="true">$14</span></div>
+              <p data-editable="true">Add a tasty description of this dish.</p>
             </div>
           </article>
         </div>
@@ -339,17 +401,17 @@
     <section class="page" id="contact">
       <div class="wrap">
         <div class="intro">
-          <span class="eyebrow-dark">We would love to hear from you</span>
-          <h2>Contact Us</h2>
+          <span class="eyebrow-dark" data-editable="true">We would love to hear from you</span>
+          <h2 data-editable="true">Contact Us</h2>
         </div>
 
         <div class="contact-card">
-          <h3>Come say hello</h3>
+          <h3 data-editable="true">Come say hello</h3>
           <div class="contact-details">
-            <p><strong>Email</strong><br />hello@yourfoodbusiness.com</p>
-            <p><strong>Phone</strong><br />(555) 123-4567</p>
-            <p><strong>Location</strong><br />123 Main Street, Your City</p>
-            <p><strong>Hours</strong><br />Tuesday–Sunday, 11am–8pm</p>
+            <p><strong>Email</strong><br /><span data-editable="true">hello@yourfoodbusiness.com</span></p>
+            <p><strong>Phone</strong><br /><span data-editable="true">(555) 123-4567</span></p>
+            <p><strong>Location</strong><br /><span data-editable="true">123 Main Street, Your City</span></p>
+            <p><strong>Hours</strong><br /><span data-editable="true">Tuesday–Sunday, 11am–8pm</span></p>
           </div>
         </div>
       </div>
@@ -359,11 +421,19 @@
   <footer>
     <div class="wrap">
       <span>© <span id="year"></span> Delicious Graham &amp; Sip</span>
-      <span>Made fresh with care.</span>
+      <span>Made <span id="editTrigger" title="">fresh</span> with care.</span>
     </div>
   </footer>
 
   <script>
+    const editButton = document.querySelector("#editToggle");
+    const editableItems = document.querySelectorAll("[data-editable]");
+    const editTrigger = document.querySelector("#editTrigger");
+    const logoInput = document.querySelector("#logoInput");
+    const siteLogo = document.querySelector("#siteLogo");
+    const logoPrompt = document.querySelector("#logoPrompt");
+    let editing = false;
+
     function showPhoto(slot, imageUrl) {
       let image = slot.querySelector("img");
       if (!image) {
@@ -375,25 +445,86 @@
       slot.classList.add("has-image");
     }
 
-    function loadSavedPhotos() {
+    function setEditing(enabled) {
+      editing = enabled;
+      document.body.classList.toggle("editing", editing);
+      editableItems.forEach((item) => {
+        if (editing) {
+          item.setAttribute("contenteditable", "plaintext-only");
+          item.setAttribute("spellcheck", "true");
+        } else {
+          item.removeAttribute("contenteditable");
+          item.removeAttribute("spellcheck");
+        }
+      });
+      editButton.textContent = editing ? "Done editing" : "Edit text";
+      editButton.classList.toggle("editing", editing);
+    }
+
+    function loadSavedContent() {
+      editableItems.forEach((item, index) => {
+        const savedText = localStorage.getItem("graham-sip-text-" + index);
+        if (savedText !== null) item.textContent = savedText;
+      });
+
+      const savedLogo = localStorage.getItem("graham-sip-logo");
+      if (savedLogo) {
+        siteLogo.src = savedLogo;
+        siteLogo.hidden = false;
+        logoPrompt.hidden = true;
+      }
+
       document.querySelectorAll("[data-photo]").forEach((slot) => {
         const savedImage = localStorage.getItem("graham-sip-photo-" + slot.dataset.photo);
         if (savedImage) showPhoto(slot, savedImage);
       });
     }
 
+    // Clicking the ordinary-looking footer word reveals the edit control.
+    editTrigger.addEventListener("click", () => {
+      editButton.classList.add("revealed");
+      setEditing(!editing);
+    });
+
+    editButton.addEventListener("click", () => setEditing(!editing));
+
+    editableItems.forEach((item, index) => {
+      item.addEventListener("input", () => {
+        localStorage.setItem("graham-sip-text-" + index, item.textContent);
+      });
+    });
+
+    logoInput.addEventListener("change", () => {
+      const file = logoInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        alert("Please choose an image file.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        siteLogo.src = reader.result;
+        siteLogo.hidden = false;
+        logoPrompt.hidden = true;
+        try {
+          localStorage.setItem("graham-sip-logo", reader.result);
+        } catch {
+          alert("This logo is too large to save in the browser. Try a smaller image.");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
     document.querySelectorAll("[data-page]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.preventDefault();
         const pageName = button.dataset.page;
-
         document.querySelectorAll(".page").forEach((page) => page.classList.remove("active"));
         document.querySelector("#" + pageName).classList.add("active");
-
         document.querySelectorAll(".nav-link").forEach((link) => {
           link.classList.toggle("active", link.dataset.page === pageName);
         });
-
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
@@ -402,7 +533,6 @@
       input.addEventListener("change", () => {
         const file = input.files[0];
         if (!file) return;
-
         if (!file.type.startsWith("image/")) {
           alert("Please choose an image file.");
           return;
@@ -412,7 +542,6 @@
         reader.onload = () => {
           const slot = input.closest("[data-photo]");
           showPhoto(slot, reader.result);
-
           try {
             localStorage.setItem("graham-sip-photo-" + slot.dataset.photo, reader.result);
           } catch {
@@ -424,7 +553,7 @@
     });
 
     document.querySelector("#year").textContent = new Date().getFullYear();
-    loadSavedPhotos();
+    loadSavedContent();
   </script>
 </body>
 </html>
