@@ -43,47 +43,9 @@
       min-height: 78px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 20px;
     }
-
-    .logo-slot {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 62px;
-      height: 62px;
-      flex: 0 0 62px;
-      overflow: hidden;
-      border: 2px dashed #d8c8b7;
-      border-radius: 50%;
-      background: #f4eadc;
-      color: var(--muted);
-      font: 0.68rem Arial, sans-serif;
-      text-align: center;
-    }
-
-    .logo-slot img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: var(--cream);
-    }
-
-    .logo-slot input {
-      display: none;
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    body.editing .logo-slot input { display: block; }
-    body.editing .logo-slot { cursor: pointer; }
 
     nav { display: flex; align-items: center; gap: 6px; }
 
@@ -135,6 +97,7 @@
     }
 
     .hero-content { max-width: 600px; }
+
     .eyebrow, .eyebrow-dark {
       font-family: Arial, sans-serif;
       font-size: 0.8rem;
@@ -162,6 +125,7 @@
     h3 { margin-bottom: 8px; }
     .hero p { max-width: 520px; line-height: 1.7; font-size: 1.15rem; }
     .primary-button { margin-top: 10px; }
+
     .intro, .owners-intro { max-width: 700px; margin-bottom: 30px; }
     .intro p, .owners-intro p, .copy p, .dish-info p { color: var(--muted); line-height: 1.7; }
 
@@ -287,7 +251,6 @@
 
     footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-    /* The footer phrase remains visually unchanged; it is the discreet editor trigger. */
     #editTrigger { cursor: default; }
 
     [contenteditable="true"] {
@@ -318,12 +281,6 @@
 <body>
   <header>
     <div class="wrap topbar">
-      <label class="logo-slot" id="logoSlot" aria-label="Logo area; activate edit mode to upload a logo">
-        <span id="logoPrompt">Logo</span>
-        <img id="siteLogo" alt="Business logo" hidden />
-        <input id="logoInput" type="file" accept="image/*" aria-label="Choose business logo" />
-      </label>
-
       <nav aria-label="Main navigation">
         <button class="nav-link active" data-page="home" type="button">Home</button>
         <button class="nav-link" data-page="about" type="button">About</button>
@@ -429,9 +386,6 @@
     const editButton = document.querySelector("#editToggle");
     const editableItems = document.querySelectorAll("[data-editable]");
     const editTrigger = document.querySelector("#editTrigger");
-    const logoInput = document.querySelector("#logoInput");
-    const siteLogo = document.querySelector("#siteLogo");
-    const logoPrompt = document.querySelector("#logoPrompt");
     let editing = false;
 
     function showPhoto(slot, imageUrl) {
@@ -447,7 +401,6 @@
 
     function setEditing(enabled) {
       editing = enabled;
-      document.body.classList.toggle("editing", editing);
       editableItems.forEach((item) => {
         if (editing) {
           item.setAttribute("contenteditable", "plaintext-only");
@@ -467,20 +420,12 @@
         if (savedText !== null) item.textContent = savedText;
       });
 
-      const savedLogo = localStorage.getItem("graham-sip-logo");
-      if (savedLogo) {
-        siteLogo.src = savedLogo;
-        siteLogo.hidden = false;
-        logoPrompt.hidden = true;
-      }
-
       document.querySelectorAll("[data-photo]").forEach((slot) => {
         const savedImage = localStorage.getItem("graham-sip-photo-" + slot.dataset.photo);
         if (savedImage) showPhoto(slot, savedImage);
       });
     }
 
-    // Clicking the ordinary-looking footer word reveals the edit control.
     editTrigger.addEventListener("click", () => {
       editButton.classList.add("revealed");
       setEditing(!editing);
@@ -492,28 +437,6 @@
       item.addEventListener("input", () => {
         localStorage.setItem("graham-sip-text-" + index, item.textContent);
       });
-    });
-
-    logoInput.addEventListener("change", () => {
-      const file = logoInput.files[0];
-      if (!file) return;
-      if (!file.type.startsWith("image/")) {
-        alert("Please choose an image file.");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        siteLogo.src = reader.result;
-        siteLogo.hidden = false;
-        logoPrompt.hidden = true;
-        try {
-          localStorage.setItem("graham-sip-logo", reader.result);
-        } catch {
-          alert("This logo is too large to save in the browser. Try a smaller image.");
-        }
-      };
-      reader.readAsDataURL(file);
     });
 
     document.querySelectorAll("[data-page]").forEach((button) => {
